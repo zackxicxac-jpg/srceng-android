@@ -1,0 +1,22 @@
+name: DayHard
+on: workflow_dispatch
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Get NDK r10e
+        run: |
+          wget -q https://dl.google.com/android/repository/android-ndk-r10e-linux-x86_64.zip
+          unzip -q android-ndk-r10e-linux-x86_64.zip -d $HOME
+      - name: Build
+        run: |
+          export ANDROID_NDK_HOME=$HOME/android-ndk-r10e
+          ./waf configure -T release --android=armeabi-v7a-hard,4.9,21 --prefix=$PWD/out
+          ./waf install
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dayhard-libs
+          path: out
